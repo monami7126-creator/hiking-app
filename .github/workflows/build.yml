@@ -1,0 +1,20 @@
+name: APK 빌드
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle assembleDebug --no-daemon
+      - run: cp app/build/outputs/apk/debug/app-debug.apk hiking-pro.apk
+      - run: gh release create "v${{ github.run_number }}" hiking-pro.apk --title "산행인증 PRO v${{ github.run_number }}" --notes "hiking-pro.apk를 눌러 설치하세요."
+        env: { GH_TOKEN: "${{ github.token }}" }
